@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="logo.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Снежинки — Лето</title>
+    <link rel="stylesheet" href="settings.css">
+    <link rel="stylesheet" href="newyear.css">
+    <link rel="stylesheet" href="snowflakes.css">
+</head>
+<body>
+
+<div class="snow-page">
+    <header class="snow-header">
+        <button id="snow-back-btn" class="snow-back" title="Назад">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </button>
+        <h1 class="snow-title">Снежинки Лета</h1>
+        <div style="width:38px"></div>
+    </header>
+
+    <main class="snow-main">
+        <div class="snow-3d-stage" id="snow-3d-stage">
+            <div class="snow-3d-hint">крути пальцем / мышкой</div>
+            <div class="snow-3d-inner" id="snow-3d-inner"></div>
+            <div class="snow-3d-shadow"></div>
+        </div>
+
+        <div class="snow-balance-block">
+            <div class="snow-balance-label">Ваш баланс</div>
+            <div class="snow-balance-big" id="snow-balance-big">0</div>
+            <div class="snow-balance-unit" id="snow-balance-unit-svg"></div>
+        </div>
+
+        <div class="snow-streak-card">
+            <div class="snow-streak-title">🎁 Ежедневный вход</div>
+            <div class="snow-streak-row">
+                <span>Серия:</span>
+                <strong>день <span id="snow-streak-day">0</span></strong>
+            </div>
+            <div class="snow-streak-row">
+                <span>Завтра получите:</span>
+                <strong><span id="snow-streak-next">+1</span> ❄</strong>
+            </div>
+            <div class="snow-streak-hint">
+                Заходите каждый день: 1-й день +1 ❄, 2-й +2 ❄, 3-й +3 ❄ и так далее.
+                Пропуск — серия сбрасывается.
+            </div>
+        </div>
+
+        <div class="snow-info-card">
+            <div class="snow-info-title">Как получать снежинки</div>
+            <ul class="snow-info-list">
+                <li>🎁 Старт — 10 ❄</li>
+                <li>📅 Ежедневный вход — по серии дней</li>
+                <li>🎉 Ивенты — множители на время</li>
+            </ul>
+            <div class="snow-info-hint">
+                Снежинками можно награждать чужие сообщения в чатах. Чьё сообщение наберёт больше всех — тот получит снежинку-статус на 24 часа.
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="settings-config.js"></script>
+<script src="newyear.js"></script>
+<script src="snowflakes.js"></script>
+</body>
+</html>

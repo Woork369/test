@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="logo.png" id="app-favicon">
+    <link rel="manifest" href="manifest.json" id="app-manifest">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лето Мессенджер</title>
+    <link rel="stylesheet" href="messenger-style.css">
+    <link rel="stylesheet" href="newyear.css">
+</head>
+<body>
+
+    <div id="update-banner" class="update-banner" style="display: none;">
+        <span>🚀 Доступна новая версия Лето! Нажмите, чтобы скачать.</span>
+    </div>
+
+    <div class="app-layout" id="app-container">
+        <aside class="sidebar-section">
+            <div class="user-bar">
+                <div class="user-info">
+                    <div class="user-avatar"></div>
+                    <span id="active-username" class="user-display-name">Загрузка...</span>
+                </div>
+            </div>
+
+            <nav class="filter-navigation">
+                <button class="tab-btn active" data-type="contact">Личные</button>
+                <button class="tab-btn" data-type="group">Группы</button>
+                <button class="tab-btn" data-type="channel">Каналы</button>
+            </nav>
+
+            <div class="dialogs-list" id="chats-list-target">
+                <div class="status-message">Загрузка чатов...</div>
+            </div>
+
+            <div class="sidebar-action-container-tg">
+                <button id="main-dynamic-action-btn" class="telegram-floating-btn" title="Создать">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <main class="chat-section">
+            <div class="chat-workspace-header" id="active-chat-header" style="display: none;">
+                <div class="active-chat-meta">
+                    <button class="back-to-list-btn" id="mobile-back-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    </button>
+                    <div class="chat-header-avatar"></div>
+                    <div class="chat-title-container">
+                        <span class="chat-title-text" id="target-chat-name">Чат</span>
+                        <span class="user-status-text" id="active-user-status"></span>
+                    </div>
+                </div>
+                <button class="chat-settings-btn" id="room-settings-toggle-btn" style="display: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </button>
+            </div>
+
+            <div id="fallback-notice" class="status-message" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;">
+                Выберите чат для начала общения
+            </div>
+
+            <div class="messages-viewport" id="messages-screen" style="display: none;"></div>
+
+            <div class="message-input-zone" id="input-zone" style="display: none;">
+                <div class="input-container-row">
+                    <button class="icon-btn" id="chat-clip-file-btn" type="button" title="Прикрепить файл">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                    </button>
+
+                    <input type="text" id="main-message-field" placeholder="Напишите сообщение...">
+
+                    <button class="icon-btn mic-btn" id="mic-record-btn" type="button" title="Записать голос">
+                        <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v1a7 7 0 0 1-14 0v-1"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                    </button>
+
+                    <button class="telegram-send-btn" id="send-btn" type="button" title="Отправить">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="leto-room-settings-panel" id="leto-room-settings-panel">
+                <div class="settings-panel-inner">
+                    <h3 class="settings-panel-title">Настройки комнаты</h3>
+                    <div class="settings-avatar-block">
+                        <div id="settings-room-avatar-preview" class="settings-avatar-preview">📷</div>
+                        <input type="file" id="settings-room-avatar-input" accept="image/*" style="display: none;">
+                        <button type="button" id="settings-room-avatar-btn" class="settings-avatar-btn">Сменить аватар</button>
+                    </div>
+                    <div class="settings-field">
+                        <label>Название комнаты</label>
+                        <input type="text" id="set-room-name" disabled>
+                    </div>
+                    <div id="group-add-users-section" class="settings-field">
+                        <label>Добавить участников</label>
+                        <input type="text" id="add-member-username" placeholder="Юзернейм">
+                        <button id="submit-add-member-btn" class="settings-primary-btn">Добавить</button>
+                    </div>
+                    <div id="members-info" class="settings-members-info"></div>
+                    <button id="delete-room-completely-btn" class="settings-danger-btn">Полностью удалить комнату</button>
+                    <button id="close-room-settings-btn" class="settings-secondary-btn">Назад в чат</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="create-room-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 id="create-room-modal-title" class="modal-title">Создание комнаты</h3>
+            <div class="modal-avatar-block">
+                <div id="modal-room-avatar-preview" class="settings-avatar-preview">📷</div>
+                <input type="file" id="modal-room-avatar-input" accept="image/*" style="display: none;">
+                <button type="button" id="modal-room-avatar-btn" class="settings-avatar-btn">Выбрать аватар</button>
+            </div>
+            <input type="text" id="modal-room-name" class="modal-input" placeholder="Название комнаты">
+            <textarea id="modal-room-desc" class="modal-textarea" placeholder="Описание (необязательно)"></textarea>
+            <div class="modal-actions">
+                <button id="modal-cancel-btn" class="modal-btn modal-btn-cancel">Отмена</button>
+                <button id="modal-submit-btn" class="modal-btn modal-btn-primary">Создать</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="leto-context-menu" id="leto-custom-context-menu">
+        <div class="leto-context-item" id="ctx-edit-msg">Редактировать</div>
+        <div class="leto-context-item danger" id="ctx-delete-msg">Удалить</div>
+    </div>
+
+    <div id="snow-modal" class="snow-modal-overlay">
+        <div class="snow-modal-card">
+            <h3 class="snow-modal-title">Сколько снежинок отправить?</h3>
+            <p class="snow-modal-sub">У вас: <strong id="snow-modal-balance">0</strong> ❄</p>
+            <div class="snow-modal-presets">
+                <button type="button" class="snow-preset" data-amount="1">1 ❄</button>
+                <button type="button" class="snow-preset" data-amount="5">5 ❄</button>
+                <button type="button" class="snow-preset" data-amount="10">10 ❄</button>
+                <button type="button" class="snow-preset" data-amount="25">25 ❄</button>
+            </div>
+            <div class="snow-modal-custom">
+                <label>Своё число:</label>
+                <input type="number" id="snow-custom-amount" min="1" max="9999" value="1">
+            </div>
+            <div id="snow-modal-status" class="snow-modal-status"></div>
+            <div class="snow-modal-actions">
+                <button type="button" id="snow-modal-cancel" class="snow-modal-btn snow-modal-cancel">Отмена</button>
+                <button type="button" id="snow-modal-send" class="snow-modal-btn snow-modal-send">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="leto-toast-container" class="leto-toast-container"></div>
+
+    <script src="settings-config.js"></script>
+    <script src="device-approval.js"></script>
+    <script src="newyear.js"></script>
+    <script src="messenger-script.js"></script>
+</body>
+</html>

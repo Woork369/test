@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Настройки — Лето</title>
+    <link rel="stylesheet" href="settings.css">
+    <link rel="stylesheet" href="newyear.css">
+</head>
+<body>
+
+<div class="settings-container">
+
+    <header class="settings-header">
+        <button id="back-btn" class="header-back-btn" title="Назад">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </button>
+        <h1 class="header-title">Настройки</h1>
+        <div class="header-spacer"></div>
+    </header>
+
+    <main class="settings-content">
+
+        <!-- ❄️ СНЕЖИНКИ -->
+        <section class="settings-section" data-section="snowflakes">
+            <button class="section-header" type="button" id="snowflakes-btn">
+                <span class="section-icon" id="snow-section-icon">❄</span>
+                <span class="section-title">Снежинки</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <p class="hint">Откройте страницу «Снежинки», чтобы посмотреть баланс, крутить 3D-снежинку и следить за серией входов.</p>
+                <a href="snowflakes.html" class="btn btn-primary" style="text-decoration:none;">Открыть снежинки →</a>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="profile">
+            <button class="section-header" type="button">
+                <span class="section-icon">👤</span>
+                <span class="section-title">Профиль</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <div class="avatar-row">
+                    <div id="profile-avatar-preview" class="avatar-preview">☀️</div>
+                    <div class="avatar-controls">
+                        <label class="field-label">Аватар пользователя</label>
+                        <input type="file" id="profile-avatar-input" accept="image/*" style="display:none;">
+                        <button type="button" id="profile-avatar-btn" class="btn btn-secondary">Загрузить фото</button>
+                        <button type="button" id="profile-avatar-reset" class="btn btn-mini">Сбросить</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Иконка приложения (Ярлык)</label>
+                    <div id="app-icon-picker" class="icon-picker"></div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Имя пользователя</label>
+                    <div class="email-block-row" style="background: var(--bg-input); border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); padding: 4px 8px;">
+                        <input type="text" id="field-username" class="field-input" disabled style="border: none; background: transparent; padding: 8px;">
+                        <button id="change-username-btn" class="btn btn-secondary" type="button">Изменить</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Email</label>
+                    <div class="email-block" id="email-block">
+                        <div class="email-block-row">
+                            <input type="email" id="field-email" class="field-input" placeholder="user@example.com" readonly>
+                            <button id="email-edit-btn" class="btn btn-secondary" type="button">Добавить</button>
+                            <button id="email-verify-btn" class="btn btn-primary" type="button" style="display: none;">Подтвердить</button>
+                        </div>
+                        <div class="email-status-bar">
+                            <span class="email-status-icon" id="email-status-icon">○</span>
+                            <span class="email-status-text" id="email-status-text">Email не привязан</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Статус</label>
+                    <input type="text" id="field-status" class="field-input" maxlength="80" placeholder="Немного о себе...">
+                    <button id="save-status-btn" class="btn btn-secondary" type="button">Сохранить</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="contacts">
+            <button class="section-header" type="button">
+                <span class="section-icon">👥</span>
+                <span class="section-title">Мои контакты</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <p class="hint" style="margin-bottom: 12px;">Здесь вы можете изменить имя контакта (например, "Светлана" на "Бабушка"). Это увидете только вы.</p>
+                <div id="contacts-alias-list" class="contacts-alias-list">
+                    <div class="status-message" style="padding: 10px;">Загрузка контактов...</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="security">
+            <button class="section-header" type="button">
+                <span class="section-icon">🔒</span>
+                <span class="section-title">Безопасность</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <h3 class="subsection-title">Смена пароля</h3>
+                <div class="field">
+                    <input type="password" id="old-password" class="field-input" placeholder="Старый пароль">
+                </div>
+                <div class="field">
+                    <input type="password" id="new-password" class="field-input" placeholder="Новый пароль">
+                </div>
+                <div class="field">
+                    <input type="password" id="confirm-password" class="field-input" placeholder="Повторите пароль">
+                </div>
+                <button id="change-password-btn" class="btn btn-primary" type="button">Сохранить</button>
+
+                <hr class="divider">
+
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Включить 2FA</span>
+                        <span class="toggle-hint">Двухфакторная аутентификация</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-2fa">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Режим инкогнито</span>
+                        <span class="toggle-hint">Скрывает онлайн-статус и прочтение</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-incognito">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Показывать время последнего входа</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-hide-last-seen" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="appearance">
+            <button class="section-header" type="button">
+                <span class="section-icon">🎨</span>
+                <span class="section-title">Внешний вид</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+
+                <div class="preview-chat-wrap">
+                    <label class="field-label">Предпросмотр чата</label>
+                    <div class="preview-chat" id="preview-chat">
+                        <div class="preview-chat-header">
+                            <div class="preview-chat-avatar" id="preview-chat-avatar">☀️</div>
+                            <div class="preview-chat-title">
+                                <span id="preview-chat-name">Лето</span>
+                                <span class="preview-chat-status">• в сети</span>
+                            </div>
+                        </div>
+                        <div class="preview-chat-body">
+                            <div class="preview-msg other">
+                                <div class="preview-msg-avatar"></div>
+                                <div class="preview-bubble">Привет! Как тебе Лето?<span class="preview-bubble-time">12:30</span></div>
+                            </div>
+                            <div class="preview-msg my">
+                                <div class="preview-bubble">Отлично! Тема огонь 🔥<span class="preview-bubble-time">12:31 ✓✓</span></div>
+                            </div>
+                            <div class="preview-msg other">
+                                <div class="preview-msg-avatar"></div>
+                                <div class="preview-bubble">Согласен ☀️<span class="preview-bubble-time">12:31</span></div>
+                            </div>
+                        </div>
+                        <div class="preview-chat-input">
+                            <input type="text" placeholder="Напишите сообщение..." disabled>
+                            <button disabled>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Тема</label>
+                    <div class="theme-picker" id="theme-picker">
+                        <button class="theme-option" data-theme="light" type="button">Светлая</button>
+                        <button class="theme-option" data-theme="dark" type="button">Тёмная</button>
+                        <button class="theme-option" data-theme="system" type="button">Системная</button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Акцентный цвет</label>
+                    <div class="accent-picker" id="accent-picker"></div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Размер текста</label>
+                    <div class="range-row">
+                        <input type="range" id="font-size-range" min="12" max="20" step="1" value="15">
+                        <span id="font-size-value" class="range-value">15px</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="animations">
+            <button class="section-header" type="button">
+                <span class="section-icon">✨</span>
+                <span class="section-title">Анимации</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <div class="field">
+                    <label class="field-label">Анимация кнопки отправки (Самолётик)</label>
+                    <div class="theme-picker" id="send-anim-picker">
+                        <button class="theme-option" data-val="default" type="button">Стандарт</button>
+                        <button class="theme-option" data-val="spin" type="button">Вращение</button>
+                        <button class="theme-option" data-val="fly" type="button">Улёт</button>
+                    </div>
+                </div>
+                <div class="field" style="margin-top: 20px;">
+                    <label class="field-label">Анимация сообщений</label>
+                    <div class="theme-picker" id="msg-anim-picker">
+                        <button class="theme-option" data-val="default" type="button">Стандарт</button>
+                        <button class="theme-option" data-val="fade" type="button">Появление</button>
+                        <button class="theme-option" data-val="slide" type="button">Всплытие</button>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 24px;">
+                    <label class="field-label">Тест анимаций</label>
+                    <div class="preview-chat" style="height: 220px;">
+                        <div class="preview-chat-body" id="anim-preview-body" style="justify-content: flex-end;"></div>
+                        <div class="preview-chat-input">
+                            <input type="text" placeholder="Нажмите на кнопку для теста..." id="anim-preview-input" readonly>
+                            <button id="anim-preview-send-btn" type="button">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="notifications">
+            <button class="section-header" type="button">
+                <span class="section-icon">🔔</span>
+                <span class="section-title">Уведомления</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <div class="toggle-row">
+                    <span class="toggle-label">Включить уведомления</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notifications-enabled" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Звук уведомлений</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notifications-sound" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Вибрация</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notifications-vibrate" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Бейдж</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notifications-badge" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <hr class="divider">
+
+                <div class="toggle-row">
+                    <span class="toggle-label">Личные сообщения</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notify-personal" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Группы</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notify-groups" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Каналы</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notify-channels" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Упоминания</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notify-mentions" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <hr class="divider">
+
+                <div class="toggle-row">
+                    <span class="toggle-label">Тихие часы</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-quiet-hours">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="field-row" id="quiet-hours-row">
+                    <label class="field-label">с</label>
+                    <input type="time" id="quiet-hours-from" class="field-input" value="23:00">
+                    <label class="field-label">до</label>
+                    <input type="time" id="quiet-hours-to" class="field-input" value="08:00">
+                </div>
+
+                <hr class="divider">
+
+                <h3 class="subsection-title">Email для уведомлений</h3>
+                <div class="toggle-row">
+                    <span class="toggle-label">Пересылать на почту</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-notify-email">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="sounds">
+            <button class="section-header" type="button">
+                <span class="section-icon">🔊</span>
+                <span class="section-title">Звуки</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <div class="toggle-row">
+                    <span class="toggle-label">Звук нового сообщения</span>
+                    <div class="toggle-with-btn">
+                        <button id="test-message-sound" class="btn btn-mini" type="button">Тест</button>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-sound-message" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">Звук отправки</span>
+                    <div class="toggle-with-btn">
+                        <button id="test-sent-sound" class="btn btn-mini" type="button">Тест</button>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-sound-sent" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="data">
+            <button class="section-header" type="button">
+                <span class="section-icon">💾</span>
+                <span class="section-title">Данные</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <h3 class="subsection-title">Резервная копия</h3>
+                <p class="hint">Создать JSON-файл с настройками и 4 ключами</p>
+                <button id="export-backup-btn" class="btn btn-primary" type="button">Создать бэкап</button>
+
+                <p class="hint">Восстановить из JSON-файла</p>
+                <button id="import-backup-btn" class="btn btn-secondary" type="button">Импорт данных</button>
+                <input type="file" id="import-backup-input" accept=".json" style="display:none;">
+
+                <hr class="divider">
+
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Хранить сообщения и чаты навсегда</span>
+                        <span class="toggle-hint">Сообщения и чаты сохраняются на устройстве и не удаляются. Мессенджер открывает их из памяти мгновенно, а свежие данные подгружает с сервера в фоне.</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-keep-cache-forever" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <hr class="divider">
+
+                <h3 class="subsection-title">Очистить кэш</h3>
+                <button id="clear-cache-btn" class="btn btn-danger" type="button">Очистить весь кэш</button>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="app">
+            <button class="section-header" type="button">
+                <span class="section-icon">📱</span>
+                <span class="section-title">Приложение</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <div class="field">
+                    <label class="field-label">Статус</label>
+                    <div id="app-status-indicator" class="app-status-indicator">🌐 Вы на сайте</div>
+                </div>
+                <button id="download-apk-btn" class="btn btn-primary" type="button">Скачать APK</button>
+                <button id="check-updates-btn" class="btn btn-secondary" type="button">Проверить обновления</button>
+            </div>
+        </section>
+
+        <section class="settings-section" data-section="about">
+            <button class="section-header" type="button">
+                <span class="section-icon">ℹ️</span>
+                <span class="section-title">О системе</span>
+                <svg class="section-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </button>
+            <div class="section-body">
+                <div class="about-row">
+                    <span class="about-label">Версия</span>
+                    <span class="about-value" id="about-version">1.0.0</span>
+                </div>
+                <div class="about-row">
+                    <span class="about-label">Разработчик</span>
+                    <span class="about-value" id="about-developer">Лето Team</span>
+                </div>
+            </div>
+        </section>
+
+        <button id="logout-btn" class="btn btn-danger btn-full" type="button">Выйти из аккаунта</button>
+
+    </main>
+</div>
+
+<div id="confirm-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 id="confirm-modal-title" class="modal-title">Подтверждение</h3>
+        <p id="confirm-modal-text" class="modal-text"></p>
+        <div class="modal-actions">
+            <button id="confirm-modal-cancel" class="btn btn-secondary" type="button">Отмена</button>
+            <button id="confirm-modal-ok" class="btn btn-danger" type="button">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<div id="code-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 class="modal-title">Введите код из письма</h3>
+        <p class="modal-text" id="modal-description">Мы отправили код на email</p>
+        <div class="code-inputs">
+            <input type="text" class="code-digit" data-index="0" maxlength="1" inputmode="numeric">
+            <input type="text" class="code-digit" data-index="1" maxlength="1" inputmode="numeric">
+            <input type="text" class="code-digit" data-index="2" maxlength="1" inputmode="numeric">
+            <input type="text" class="code-digit" data-index="3" maxlength="1" inputmode="numeric">
+        </div>
+        <div id="modal-status" class="modal-status"></div>
+        <a id="resend-link" class="resend-link disabled" href="#">Отправить код повторно</a>
+        <div class="modal-actions">
+            <button id="code-modal-cancel" class="btn btn-secondary" type="button">Отмена</button>
+            <button id="code-modal-confirm" class="btn btn-primary" type="button">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<div id="password-confirm-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 class="modal-title">Подтверждение пароля</h3>
+        <p class="modal-text">Введите пароль от аккаунта, чтобы изменить email</p>
+        <input type="password" id="confirm-account-password" class="field-input" placeholder="Пароль" autocomplete="current-password">
+        <div id="password-confirm-status" class="modal-status"></div>
+        <div class="modal-actions">
+            <button id="password-confirm-cancel" class="btn btn-secondary" type="button">Отмена</button>
+            <button id="password-confirm-ok" class="btn btn-primary" type="button">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<div id="username-change-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 class="modal-title">Смена никнейма</h3>
+        <p class="modal-text">Введите пароль для подтверждения и новый никнейм</p>
+        <input type="password" id="username-change-password" class="field-input" placeholder="Пароль" autocomplete="current-password">
+        <input type="text" id="username-change-new" class="field-input" placeholder="Новый никнейм (латиницей)" autocomplete="off">
+        <div id="username-change-status" class="modal-status"></div>
+        <div class="modal-actions">
+            <button id="username-change-cancel" class="btn btn-secondary" type="button">Отмена</button>
+            <button id="username-change-ok" class="btn btn-primary" type="button">Изменить</button>
+        </div>
+    </div>
+</div>
+
+<div id="leto-toast-container" class="leto-toast-container"></div>
+
+<script src="settings-config.js"></script>
+<script src="newyear.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+/* ☀️❄️ Страница снежинок */
+
+body {
+    background: var(--bg-main);
+    min-height: 100vh;
+    margin: 0;
+}
+
+.snow-page {
+    max-width: 680px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 40px;
+}
+
+.snow-header {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    background: var(--bg-white);
+    border-bottom: 1px solid var(--border-soft);
+    position: sticky; top: 0; z-index: 50;
+}
+.snow-back {
+    background: none; border: none; cursor: pointer;
+    padding: 8px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+}
+.snow-back:hover { background: var(--bg-input); }
+.snow-back svg { width: 22px; height: 22px; color: var(--text-primary); }
+.snow-title {
+    flex: 1; text-align: center;
+    font-size: 17px; font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.snow-main {
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ---------- 3D-снежинка ---------- */
+.snow-3d-stage {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 900px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    overflow: hidden;
+    border-radius: 24px;
+    background: radial-gradient(circle at center, rgba(140, 195, 255, 0.18), transparent 70%);
+}
+.snow-3d-stage:active { cursor: grabbing; }
+
+.snow-3d-hint {
+    position: absolute;
+    bottom: 12px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #8ea9c6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.snow-3d-inner {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    transform-style: preserve-3d;
+    transition: transform 0.1s linear;
+    will-change: transform;
+    animation: snow-3d-idle 18s linear infinite;
+}
+.snow-3d-stage.is-dragging .snow-3d-inner { animation: none; }
+@keyframes snow-3d-idle {
+    from { transform: rotateX(-12deg) rotateY(0deg); }
+    to   { transform: rotateX(-12deg) rotateY(360deg); }
+}
+
+.snow-3d-layer {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.snow-3d-layer svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 12px rgba(120, 190, 255, 0.7));
+}
+
+.snow-3d-shadow {
+    position: absolute;
+    bottom: 30px; left: 50%;
+    width: 160px; height: 20px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse, rgba(100, 160, 220, 0.35), transparent 70%);
+    filter: blur(8px);
+    pointer-events: none;
+}
+
+/* ---------- Баланс ---------- */
+.snow-balance-block {
+    text-align: center;
+    padding: 24px 20px;
+    background: var(--bg-white);
+    border-radius: 20px;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-sm);
+}
+.snow-balance-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+.snow-balance-big {
+    font-size: 64px;
+    font-weight: 800;
+    color: #2b5b91;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -2px;
+}
+.snow-balance-unit {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    color: #6db3f2;
+}
+
+/* ---------- Streak ---------- */
+.snow-streak-card {
+    background: var(--bg-white);
+    border-radius: 20px;
+    padding: 20px;
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-sm);
+}
+.snow-streak-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 14px;
+    color: var(--text-primary);
+}
+.snow-streak-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 14px;
+}
+.snow-streak-row:last-of-type { border-bottom: none; }
+.snow-streak-row strong { color: #2b5b91; }
+.snow-streak-hint {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* ---------- Инфо ---------- */
+.snow-info-card {
+    background: linear-gradient(135deg, #f0f8ff, #e8f2ff);
+    border: 1.5px solid #c9e2ff;
+    border-radius: 20px;
+    padding: 20px;
+}
+.snow-info-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: #1a3b5f;
+    margin-bottom: 12px;
+}
+.snow-info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.snow-info-list li {
+    font-size: 14px;
+    color: #2b5b91;
+    font-weight: 500;
+}
+.snow-info-hint {
+    font-size: 12.5px;
+    color: #4a6b8a;
+    line-height: 1.55;
+    padding-top: 12px;
+    border-top: 1px solid #c9e2ff;
+}

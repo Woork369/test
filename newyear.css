@@ -1,0 +1,97 @@
+/* ☀️❄️ ЛЕТО 2027 — Общая новогодняя тема */
+
+body.newyear-theme {
+    background: linear-gradient(160deg, #eaf3ff 0%, #f5f9ff 40%, #eef6ff 100%) !important;
+    background-attachment: fixed !important;
+}
+html[data-theme="dark"] body.newyear-theme {
+    background: linear-gradient(160deg, #0f1826 0%, #152033 40%, #1a2740 100%) !important;
+}
+
+/* ---------- Виджет ---------- */
+.ny-widget {
+    position: fixed; bottom: 90px; right: 20px; z-index: 9998;
+    display: flex; flex-direction: column-reverse; align-items: flex-end;
+    gap: 10px; font-family: inherit; pointer-events: none;
+}
+.ny-widget > * { pointer-events: auto; }
+.ny-widget-toggle {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 2px solid #c9e2ff; border-radius: 50px;
+    box-shadow: 0 4px 20px rgba(100,160,220,0.28);
+    cursor: pointer; font-weight: 700; color: #2b5b91;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-size: 14px; font-family: inherit;
+}
+.ny-widget-toggle:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(100,160,220,0.4); }
+.ny-widget-icon { display: flex; align-items: center; color: #6db3f2; animation: ny-spin 14s linear infinite; }
+@keyframes ny-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.ny-widget-count { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+
+.ny-widget-panel {
+    display: none; width: 268px;
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid #c9e2ff; border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(60,110,170,0.28); padding: 14px;
+}
+.ny-widget-panel.open { display: block; animation: ny-slide-in 0.2s ease; }
+@keyframes ny-slide-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.ny-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2edf9; }
+.ny-panel-title { font-weight: 700; font-size: 14px; color: #1a3b5f; }
+.ny-panel-close { background: none; border: none; font-size: 22px; line-height: 1; color: #8ea9c6; cursor: pointer; padding: 0 4px; font-family: inherit; }
+.ny-panel-close:hover { color: #2b5b91; }
+.ny-panel-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.ny-panel-icon { font-size: 22px; display: flex; align-items: center; color: #6db3f2; flex-shrink: 0; }
+.ny-panel-info { flex: 1; min-width: 0; }
+.ny-panel-label { font-size: 11px; color: #8ea9c6; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.ny-panel-value { font-size: 16px; font-weight: 700; color: #1a3b5f; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ny-panel-hint { font-size: 11px; color: #8ea9c6; text-align: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2edf9; line-height: 1.45; }
+.ny-panel-link {
+    display: block; text-align: center; padding: 10px;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #6db3f2, #4a90d9);
+    color: #fff; border-radius: 10px; text-decoration: none;
+    font-weight: 700; font-size: 13px;
+    transition: transform 0.15s;
+}
+.ny-panel-link:hover { transform: translateY(-1px); }
+
+/* ---------- Снегопад (декор) ---------- */
+.ny-falling-snowflake {
+    position: fixed; top: -40px; z-index: 9997;
+    pointer-events: auto; cursor: pointer;
+    animation: ny-fall linear forwards;
+    display: flex; align-items: center; justify-content: center;
+    filter: drop-shadow(0 0 3px rgba(140,195,255,0.55));
+    transition: transform 0.15s;
+    will-change: transform;
+}
+.ny-falling-snowflake:hover { transform: scale(1.4); }
+.ny-falling-snowflake.ny-snowflake-collected {
+    animation: none !important; opacity: 0 !important; transform: scale(2.2);
+    transition: opacity 0.4s, transform 0.4s;
+}
+@keyframes ny-fall {
+    0% { transform: translate(0, -40px) rotate(0deg); }
+    100% { transform: translate(70px, 105vh) rotate(360deg); }
+}
+
+/* ---------- Тост ---------- */
+.ny-toast {
+    background: rgba(255,255,255,0.98) !important;
+    border: 1.5px solid #c9e2ff !important;
+    color: #1a3b5f !important;
+    font-weight: 600;
+    box-shadow: 0 6px 24px rgba(100,160,220,0.3) !important;
+    transition: opacity 0.4s, transform 0.4s;
+}
+.ny-toast-hide { opacity: 0; transform: translateX(30px); }
+
+@media (max-width: 600px) {
+    .ny-widget { bottom: 78px; right: 12px; }
+    .ny-widget-panel { width: 240px; }
+}
