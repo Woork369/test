@@ -8,6 +8,7 @@
     <title>Лето Мессенджер</title>
     <link rel="stylesheet" href="messenger-style.css">
     <link rel="stylesheet" href="newyear.css">
+    <script src="newyear.js"></script>
 </head>
 <body>
 
@@ -137,33 +138,10 @@
         <div class="leto-context-item danger" id="ctx-delete-msg">Удалить</div>
     </div>
 
-    <div id="snow-modal" class="snow-modal-overlay">
-        <div class="snow-modal-card">
-            <h3 class="snow-modal-title">Сколько снежинок отправить?</h3>
-            <p class="snow-modal-sub">У вас: <strong id="snow-modal-balance">0</strong> ❄</p>
-            <div class="snow-modal-presets">
-                <button type="button" class="snow-preset" data-amount="1">1 ❄</button>
-                <button type="button" class="snow-preset" data-amount="5">5 ❄</button>
-                <button type="button" class="snow-preset" data-amount="10">10 ❄</button>
-                <button type="button" class="snow-preset" data-amount="25">25 ❄</button>
-            </div>
-            <div class="snow-modal-custom">
-                <label>Своё число:</label>
-                <input type="number" id="snow-custom-amount" min="1" max="9999" value="1">
-            </div>
-            <div id="snow-modal-status" class="snow-modal-status"></div>
-            <div class="snow-modal-actions">
-                <button type="button" id="snow-modal-cancel" class="snow-modal-btn snow-modal-cancel">Отмена</button>
-                <button type="button" id="snow-modal-send" class="snow-modal-btn snow-modal-send">Отправить</button>
-            </div>
-        </div>
-    </div>
-
     <div id="leto-toast-container" class="leto-toast-container"></div>
 
     <script src="settings-config.js"></script>
     <script src="device-approval.js"></script>
-    <script src="newyear.js"></script>
     <script src="messenger-script.js"></script>
 </body>
 </html>

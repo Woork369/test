@@ -1,97 +1,241 @@
-/* ☀️❄️ ЛЕТО 2027 — Общая новогодняя тема */
+/* =========================================================
+   ❄️ ЛЕТО · НОВОГОДНЕЕ ОБНОВЛЕНИЕ
+   Только оформление. Сервер не затрагивается: все настройки
+   лежат в localStorage (ключи leto_ny_*).
+   ========================================================= */
 
-body.newyear-theme {
-    background: linear-gradient(160deg, #eaf3ff 0%, #f5f9ff 40%, #eef6ff 100%) !important;
-    background-attachment: fixed !important;
-}
-html[data-theme="dark"] body.newyear-theme {
-    background: linear-gradient(160deg, #0f1826 0%, #152033 40%, #1a2740 100%) !important;
-}
+/* ---------- 1. НОВЫЕ ТЕМЫ ---------- */
+/* Каждая тема задаёт набор --ny-* переменных, ниже они
+   подставляются в переменные мессенджера и настроек. */
 
-/* ---------- Виджет ---------- */
-.ny-widget {
-    position: fixed; bottom: 90px; right: 20px; z-index: 9998;
-    display: flex; flex-direction: column-reverse; align-items: flex-end;
-    gap: 10px; font-family: inherit; pointer-events: none;
+html[data-ny="midnight"] {            /* Полночь: тёмно-синее небо и звёзды */
+    --ny-bg: #0c1424;  --ny-surface: #131e36;  --ny-input: #1a2744;
+    --ny-border: #24345a;  --ny-text: #e9eefb;  --ny-muted: #8fa0c4;
+    --ny-bubble-me: #1f4a86;  --ny-bubble-other: #16213b;
+    --ny-glass: rgba(19, 30, 54, 0.82);  --ny-snow: 255, 255, 255;
+    --ny-chat:
+        radial-gradient(1.2px 1.2px at 18% 22%, rgba(255,255,255,.55) 50%, transparent 52%),
+        radial-gradient(1px 1px at 64% 12%, rgba(255,255,255,.45) 50%, transparent 52%),
+        radial-gradient(1.4px 1.4px at 82% 58%, rgba(255,255,255,.4) 50%, transparent 52%),
+        radial-gradient(1px 1px at 36% 74%, rgba(255,255,255,.4) 50%, transparent 52%),
+        linear-gradient(180deg, #0a1120 0%, #0f1b33 100%);
+    --ny-chat-size: 320px 320px, 260px 260px, 380px 380px, 300px 300px, 100% 100%;
 }
-.ny-widget > * { pointer-events: auto; }
-.ny-widget-toggle {
-    display: flex; align-items: center; gap: 6px;
-    padding: 8px 14px;
-    background: rgba(255,255,255,0.96);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 2px solid #c9e2ff; border-radius: 50px;
-    box-shadow: 0 4px 20px rgba(100,160,220,0.28);
-    cursor: pointer; font-weight: 700; color: #2b5b91;
-    transition: transform 0.15s, box-shadow 0.15s;
-    font-size: 14px; font-family: inherit;
+html[data-ny="frost"] {               /* Иней: светлая, ледяная */
+    --ny-bg: #edf3f8;  --ny-surface: #ffffff;  --ny-input: #f4f8fb;
+    --ny-border: #d3e1ec;  --ny-text: #15283a;  --ny-muted: #6b8296;
+    --ny-bubble-me: #cfe8f8;  --ny-bubble-other: #ffffff;
+    --ny-glass: rgba(255, 255, 255, 0.84);  --ny-snow: 110, 160, 205;
+    --ny-chat:
+        radial-gradient(2px 2px at 20% 30%, rgba(120,170,215,.25) 50%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 70% 65%, rgba(120,170,215,.22) 50%, transparent 52%),
+        linear-gradient(180deg, #f6fafd 0%, #e4eff7 100%);
+    --ny-chat-size: 240px 240px, 300px 300px, 100% 100%;
 }
-.ny-widget-toggle:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(100,160,220,0.4); }
-.ny-widget-icon { display: flex; align-items: center; color: #6db3f2; animation: ny-spin 14s linear infinite; }
-@keyframes ny-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.ny-widget-count { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
-
-.ny-widget-panel {
-    display: none; width: 268px;
-    background: rgba(255,255,255,0.98);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1.5px solid #c9e2ff; border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(60,110,170,0.28); padding: 14px;
+html[data-ny="spruce"] {              /* Ель: хвоя и золото */
+    --ny-bg: #0d1c16;  --ny-surface: #13271e;  --ny-input: #1a3328;
+    --ny-border: #24402f;  --ny-text: #e8f4ec;  --ny-muted: #86a893;
+    --ny-bubble-me: #1d5a3d;  --ny-bubble-other: #15291f;
+    --ny-glass: rgba(19, 39, 30, 0.84);  --ny-snow: 255, 255, 255;
+    --ny-chat:
+        radial-gradient(1.6px 1.6px at 25% 35%, rgba(232,193,90,.35) 50%, transparent 52%),
+        radial-gradient(1.2px 1.2px at 75% 70%, rgba(232,193,90,.28) 50%, transparent 52%),
+        linear-gradient(180deg, #0b1913 0%, #10261c 100%);
+    --ny-chat-size: 280px 280px, 340px 340px, 100% 100%;
 }
-.ny-widget-panel.open { display: block; animation: ny-slide-in 0.2s ease; }
-@keyframes ny-slide-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-.ny-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e2edf9; }
-.ny-panel-title { font-weight: 700; font-size: 14px; color: #1a3b5f; }
-.ny-panel-close { background: none; border: none; font-size: 22px; line-height: 1; color: #8ea9c6; cursor: pointer; padding: 0 4px; font-family: inherit; }
-.ny-panel-close:hover { color: #2b5b91; }
-.ny-panel-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-.ny-panel-icon { font-size: 22px; display: flex; align-items: center; color: #6db3f2; flex-shrink: 0; }
-.ny-panel-info { flex: 1; min-width: 0; }
-.ny-panel-label { font-size: 11px; color: #8ea9c6; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
-.ny-panel-value { font-size: 16px; font-weight: 700; color: #1a3b5f; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ny-panel-hint { font-size: 11px; color: #8ea9c6; text-align: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2edf9; line-height: 1.45; }
-.ny-panel-link {
-    display: block; text-align: center; padding: 10px;
-    margin-top: 10px;
-    background: linear-gradient(135deg, #6db3f2, #4a90d9);
-    color: #fff; border-radius: 10px; text-decoration: none;
-    font-weight: 700; font-size: 13px;
-    transition: transform 0.15s;
+html[data-ny="wine"] {                /* Глинтвейн: бордо и корица */
+    --ny-bg: #1b0e15;  --ny-surface: #271420;  --ny-input: #341b2a;
+    --ny-border: #46263a;  --ny-text: #f8e9ee;  --ny-muted: #b595a2;
+    --ny-bubble-me: #7b2a42;  --ny-bubble-other: #2a1622;
+    --ny-glass: rgba(39, 20, 32, 0.84);  --ny-snow: 255, 235, 240;
+    --ny-chat:
+        radial-gradient(1.4px 1.4px at 30% 28%, rgba(255,190,150,.3) 50%, transparent 52%),
+        radial-gradient(1.2px 1.2px at 72% 66%, rgba(255,190,150,.24) 50%, transparent 52%),
+        linear-gradient(180deg, #170b12 0%, #231019 100%);
+    --ny-chat-size: 300px 300px, 360px 360px, 100% 100%;
 }
-.ny-panel-link:hover { transform: translateY(-1px); }
-
-/* ---------- Снегопад (декор) ---------- */
-.ny-falling-snowflake {
-    position: fixed; top: -40px; z-index: 9997;
-    pointer-events: auto; cursor: pointer;
-    animation: ny-fall linear forwards;
-    display: flex; align-items: center; justify-content: center;
-    filter: drop-shadow(0 0 3px rgba(140,195,255,0.55));
-    transition: transform 0.15s;
-    will-change: transform;
-}
-.ny-falling-snowflake:hover { transform: scale(1.4); }
-.ny-falling-snowflake.ny-snowflake-collected {
-    animation: none !important; opacity: 0 !important; transform: scale(2.2);
-    transition: opacity 0.4s, transform 0.4s;
-}
-@keyframes ny-fall {
-    0% { transform: translate(0, -40px) rotate(0deg); }
-    100% { transform: translate(70px, 105vh) rotate(360deg); }
+html[data-ny="mandarin"] {            /* Мандарин: тёплая светлая */
+    --ny-bg: #fff3e6;  --ny-surface: #ffffff;  --ny-input: #fff8f0;
+    --ny-border: #f4dcc2;  --ny-text: #3a2412;  --ny-muted: #9a7a5c;
+    --ny-bubble-me: #ffe0bd;  --ny-bubble-other: #ffffff;
+    --ny-glass: rgba(255, 255, 255, 0.86);  --ny-snow: 235, 150, 70;
+    --ny-chat:
+        radial-gradient(2px 2px at 22% 34%, rgba(240,122,26,.16) 50%, transparent 52%),
+        radial-gradient(1.6px 1.6px at 68% 62%, rgba(240,122,26,.14) 50%, transparent 52%),
+        linear-gradient(180deg, #fff8ef 0%, #ffead2 100%);
+    --ny-chat-size: 260px 260px, 320px 320px, 100% 100%;
 }
 
-/* ---------- Тост ---------- */
+/* Подстановка переменных темы в переменные мессенджера и настроек */
+html[data-ny] {
+    --bg-main: var(--ny-bg);
+    --bg-white: var(--ny-surface);
+    --bg-input: var(--ny-input);
+    --border-color: var(--ny-border);
+    --border-soft: var(--ny-border);
+    --text-primary: var(--ny-text);
+    --text-secondary: var(--ny-muted);
+    --text-muted: var(--ny-muted);
+    --bubble-me: var(--ny-bubble-me);
+    --bubble-other: var(--ny-bubble-other);
+}
+html[data-ny] body,
+html[data-ny] .chat-section { color: var(--ny-text); }
+html[data-ny] .chat-section {
+    background-color: var(--ny-bg);
+    background-image: var(--ny-chat);
+    background-size: var(--ny-chat-size);
+    background-repeat: repeat, repeat, repeat, repeat, no-repeat;
+    background-position: 0 0;
+}
+html[data-ny] .chat-workspace-header { background: var(--ny-glass); }
+html[data-ny] .message-input-zone { background: var(--ny-bg); }
+html[data-ny] .input-container-row { background: var(--ny-surface); }
+html[data-ny] #main-message-field { color: var(--ny-text); }
+html[data-ny] #main-message-field::placeholder { color: var(--ny-muted); }
+html[data-ny] .tab-btn.active {
+    background: color-mix(in srgb, var(--primary-color) 16%, transparent);
+    color: var(--primary-color);
+}
+html[data-ny] .leto-context-menu,
+html[data-ny] .modal-card { background: var(--ny-surface); border-color: var(--ny-border); color: var(--ny-text); }
+html[data-ny] .modal-btn-cancel { background: var(--ny-input); color: var(--ny-text); }
+html[data-ny] .msg-row.my-msg .msg-bubble { color: var(--ny-text); }
+
+/* ---------- 2. ОБЩИЕ ЭЛЕМЕНТЫ ---------- */
+
+.chat-section { isolation: isolate; }
+
+/* Снег: в мессенджере — позади сообщений, на остальных страницах — лёгкий оверлей */
+.ny-snow-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    z-index: -1; pointer-events: none;
+}
+.ny-snow-canvas.ny-snow-overlay { position: fixed; z-index: 40; opacity: .8; }
+
+/* Гирлянда под шапкой списка чатов */
+.ny-garland .user-bar { position: relative; margin-bottom: 10px; }
+.ny-garland .user-bar::before,
+.ny-garland .user-bar::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 100%;
+    height: 16px; pointer-events: none; z-index: 3;
+    background-repeat: repeat-x; background-size: 96px 16px;
+}
+/* A: провод + красная и зелёная лампочки */
+.ny-garland .user-bar::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='16' viewBox='0 0 96 16'%3E%3Cpath d='M0 1.5Q12 9 24 1.5Q36 9 48 1.5Q60 9 72 1.5Q84 9 96 1.5' fill='none' stroke='%23788596' stroke-width='1'/%3E%3Ccircle cx='12' cy='10' r='5.5' fill='%23ff5a5f' opacity='.22'/%3E%3Crect x='10.5' y='5' width='3' height='2.4' fill='%23788596'/%3E%3Cellipse cx='12' cy='10' rx='2.4' ry='3.2' fill='%23ff5a5f'/%3E%3Ccircle cx='60' cy='10' r='5.5' fill='%2340c97a' opacity='.22'/%3E%3Crect x='58.5' y='5' width='3' height='2.4' fill='%23788596'/%3E%3Cellipse cx='60' cy='10' rx='2.4' ry='3.2' fill='%2340c97a'/%3E%3C/svg%3E");
+    animation: ny-twinkle-a 3.6s ease-in-out infinite;
+}
+/* B: золотая и голубая лампочки, мигают в противофазе */
+.ny-garland .user-bar::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='16' viewBox='0 0 96 16'%3E%3Ccircle cx='36' cy='10' r='5.5' fill='%23ffc83d' opacity='.25'/%3E%3Crect x='34.5' y='5' width='3' height='2.4' fill='%23788596'/%3E%3Cellipse cx='36' cy='10' rx='2.4' ry='3.2' fill='%23ffc83d'/%3E%3Ccircle cx='84' cy='10' r='5.5' fill='%234aa8ff' opacity='.25'/%3E%3Crect x='82.5' y='5' width='3' height='2.4' fill='%23788596'/%3E%3Cellipse cx='84' cy='10' rx='2.4' ry='3.2' fill='%234aa8ff'/%3E%3C/svg%3E");
+    animation: ny-twinkle-b 3.6s ease-in-out infinite;
+}
+@keyframes ny-twinkle-a { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes ny-twinkle-b { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* Шапка Деда Мороза на своём аватаре */
+.ny-hat .user-bar .user-avatar { position: relative; overflow: visible; }
+.ny-hat .user-bar .user-avatar::after {
+    content: ""; position: absolute; width: 30px; height: 24px;
+    left: -5px; top: -9px; transform: rotate(-18deg); pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M6 24C8 10 18 3 30 6C27 9 28 14 33 24Z' fill='%23e53935'/%3E%3Crect x='3' y='21.5' width='34' height='8' rx='4' fill='%23ffffff'/%3E%3Ccircle cx='31' cy='6' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+/* Счётчик до Нового года */
+.ny-chip {
+    margin-left: auto; flex-shrink: 0;
+    padding: 4px 10px; border-radius: 999px; border: none; cursor: pointer;
+    font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: var(--primary-color);
+    background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+    transition: background .2s ease;
+}
+.ny-chip:hover { background: color-mix(in srgb, var(--primary-color) 24%, transparent); }
+
+/* ---------- 3. ПОЗДРАВЛЕНИЯ В ЧАТЕ ---------- */
+.message-input-zone { position: relative; }
+.ny-gift-btn.active { color: var(--primary-color); }
+
+.ny-greet-panel {
+    position: absolute; right: 16px; bottom: calc(100% + 8px);
+    width: min(360px, calc(100% - 32px)); max-height: min(58vh, 460px);
+    display: none; flex-direction: column;
+    background: var(--bg-white); color: var(--text-primary);
+    border: 1px solid var(--border-color); border-radius: 18px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, .22); z-index: 60; overflow: hidden;
+}
+.ny-greet-panel.open { display: flex; animation: ny-pop .18s ease; }
+@keyframes ny-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.ny-greet-emoji {
+    display: flex; gap: 2px; padding: 8px 10px; overflow-x: auto;
+    border-bottom: 1px solid var(--border-color); flex-shrink: 0;
+}
+.ny-greet-emoji button {
+    border: none; background: none; cursor: pointer; font-size: 22px;
+    padding: 4px 6px; border-radius: 8px; line-height: 1;
+}
+.ny-greet-emoji button:hover { background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+
+.ny-greet-tabs { display: flex; gap: 6px; padding: 8px 10px 4px; flex-shrink: 0; overflow-x: auto; }
+.ny-greet-tabs button {
+    border: none; cursor: pointer; padding: 6px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+    color: var(--text-muted);
+}
+.ny-greet-tabs button.active { background: var(--primary-color); color: #fff; }
+
+.ny-greet-list { overflow-y: auto; padding: 4px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+.ny-greet-item {
+    text-align: left; border: 1px solid var(--border-color); background: transparent;
+    color: var(--text-primary); border-radius: 12px; padding: 10px 12px; cursor: pointer;
+    font-size: 13.5px; line-height: 1.4;
+}
+.ny-greet-item:hover { border-color: var(--primary-color); }
+
+/* ---------- 4. ТОСТ И ЭФФЕКТЫ ---------- */
 .ny-toast {
-    background: rgba(255,255,255,0.98) !important;
-    border: 1.5px solid #c9e2ff !important;
-    color: #1a3b5f !important;
-    font-weight: 600;
-    box-shadow: 0 6px 24px rgba(100,160,220,0.3) !important;
-    transition: opacity 0.4s, transform 0.4s;
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+    background: rgba(30, 34, 40, .94); color: #fff; padding: 10px 18px;
+    border-radius: 14px; font-size: 14px; z-index: 10000;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25); animation: ny-pop .2s ease;
+    max-width: calc(100% - 32px); text-align: center;
 }
-.ny-toast-hide { opacity: 0; transform: translateX(30px); }
+.ny-fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
 
-@media (max-width: 600px) {
-    .ny-widget { bottom: 78px; right: 12px; }
-    .ny-widget-panel { width: 240px; }
+/* ---------- 5. РАЗДЕЛ В НАСТРОЙКАХ ---------- */
+.ny-theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.ny-theme-card {
+    border: 1.5px solid var(--border-color); background: var(--bg-input);
+    color: var(--text-primary); border-radius: 14px; padding: 10px;
+    cursor: pointer; text-align: left; font-family: inherit;
+    transition: border-color .2s ease, transform .1s ease;
+}
+.ny-theme-card:hover { border-color: var(--text-muted); }
+.ny-theme-card:active { transform: scale(.98); }
+.ny-theme-card.selected { border-color: var(--primary-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 28%, transparent); }
+.ny-swatch { display: flex; height: 34px; border-radius: 9px; overflow: hidden; margin-bottom: 8px; border: 1px solid rgba(128,128,128,.25); }
+.ny-swatch i { flex: 1; }
+.ny-theme-name { display: block; font-size: 13.5px; font-weight: 600; }
+.ny-theme-sub { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+/* ---------- 6. УВАЖЕНИЕ К НАСТРОЙКАМ ДВИЖЕНИЯ ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .ny-garland .user-bar::before,
+    .ny-garland .user-bar::after { animation: none; }
+    .ny-greet-panel.open, .ny-toast { animation: none; }
+}
+
+/* ---------- 7. ДОПОЛНЕНИЯ ---------- */
+html[data-ny] {
+    --primary-soft: color-mix(in srgb, var(--primary-color) 14%, transparent);
+}
+/* Шапка на логотипе экрана входа */
+.ny-hat .auth-logo { position: relative; display: inline-block; }
+.ny-hat .auth-logo::after {
+    content: ""; position: absolute; width: 42px; height: 34px;
+    left: -8px; top: -12px; transform: rotate(-20deg); pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M6 24C8 10 18 3 30 6C27 9 28 14 33 24Z' fill='%23e53935'/%3E%3Crect x='3' y='21.5' width='34' height='8' rx='4' fill='%23ffffff'/%3E%3Ccircle cx='31' cy='6' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E") center/contain no-repeat;
 }
