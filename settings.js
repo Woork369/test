@@ -503,6 +503,14 @@ document.addEventListener('DOMContentLoaded', function() {
         if (LocalStore.get('theme', 'light') === 'system') applyTheme('system');
     });
 
+    document.getElementById('edit-input-layout-btn').addEventListener('click', function() {
+        window.location.href = 'layout-editor.html';
+    });
+    document.getElementById('reset-input-layout-btn').addEventListener('click', function() {
+        localStorage.removeItem('leto_input_layout');
+        showToast('Расположение кнопок сброшено', 'success');
+    });
+
     document.getElementById('font-size-range').addEventListener('input', function() {
         const v = parseInt(this.value);
         document.getElementById('font-size-value').textContent = v + 'px';

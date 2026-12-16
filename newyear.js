@@ -11,13 +11,20 @@
     function get(k, d) { var v = localStorage.getItem(P + k); return v === null ? d : v; }
     function set(k, v) { try { localStorage.setItem(P + k, String(v)); } catch (e) {} }
     function bool(k, d) { var v = get(k, null); return v === null ? d : v === 'true'; }
+    function rawGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function rawSet(k, v) {
+        try {
+            if (v === null || v === undefined || v === '') localStorage.removeItem(k);
+            else localStorage.setItem(k, v);
+        } catch (e) {}
+    }
 
     // ---------------- ДАТЫ ----------------
     function inSeason(d) {
         d = d || new Date();
         return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14);
     }
-    function upcomingYear(d) {            // год, который «наступает» или только что наступил
+    function upcomingYear(d) {
         d = d || new Date();
         return d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear();
     }
@@ -30,27 +37,66 @@
         { id: 'wine',     name: 'Глинтвейн', sub: 'Бордо и корица',  base: 'dark',  accent: '#ff7a90', sw: ['#1b0e15', '#7b2a42', '#ff7a90'] },
         { id: 'mandarin', name: 'Мандарин',  sub: 'Тёплый и светлый', base: 'light', accent: '#f07a1a', sw: ['#fff3e6', '#ffe0bd', '#f07a1a'] }
     ];
-    function themeById(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return null; }
+    function themeById(id) {
+        for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
+        return null;
+    }
 
-    // Применяем тему сразу (скрипт стоит в <head>), чтобы не было вспышки
+    // Применяем тему сразу (скрипт стоит в <head>), чтобы не было вспышки.
     function applyTheme() {
         var th = themeById(get('theme', 'none'));
-        if (!th) { root.removeAttribute('data-ny'); return; }
+        if (!th) {
+            root.removeAttribute('data-ny');
+            var acc = rawGet('leto_accent_color');
+            if (acc) root.style.setProperty('--primary-color', acc);
+            var t = rawGet('leto_theme') || 'light';
+            if (t === 'system') {
+                t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+            }
+            root.setAttribute('data-theme', t);
+            return;
+        }
         root.setAttribute('data-ny', th.id);
         root.setAttribute('data-theme', th.base);
-        var acc = localStorage.getItem('leto_accent_color');
-        root.style.setProperty('--primary-color', acc || th.accent);
+        root.style.setProperty('--primary-color', rawGet('leto_accent_color') || th.accent);
     }
     applyTheme();
 
+    function savePrevOnce() {
+        if (get('prev_saved', '') === '1') return;
+        set('prev_theme', rawGet('leto_theme') || '');
+        set('prev_accent', rawGet('leto_accent_color') || '');
+        set('prev_saved', '1');
+    }
+    function restorePrev() {
+        if (get('prev_saved', '') !== '1') return;
+        var pt = get('prev_theme', '');
+        var pa = get('prev_accent', '');
+        rawSet('leto_theme', pt || null);
+        rawSet('leto_accent_color', pa || null);
+        set('prev_saved', '');
+        set('prev_theme', '');
+        set('prev_accent', '');
+    }
+
     function selectTheme(id) {
         var th = themeById(id);
-        set('theme', th ? th.id : 'none');
         if (th) {
-            // Базовая тема и акцент — через те же ключи, что использует мессенджер
-            localStorage.setItem('leto_theme', th.base);
-            localStorage.setItem('leto_accent_color', th.accent);
+            savePrevOnce();
+            set('theme', th.id);
+            rawSet('leto_theme', th.base);
+            rawSet('leto_accent_color', th.accent);
+        } else {
+            set('theme', 'none');
+            restorePrev();
         }
+        applyTheme();
+        refreshSnowColor();
+    }
+
+    function deactivateTheme(restore) {
+        set('theme', 'none');
+        if (restore) restorePrev(); else set('prev_saved', '');
         applyTheme();
         refreshSnowColor();
     }
@@ -101,6 +147,7 @@
         var host = snow.host;
         var w = host ? host.clientWidth : window.innerWidth;
         var h = host ? host.clientHeight : window.innerHeight;
+        if (!w || !h) { snow.flakes.length = 0; return; }
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         snow.w = w; snow.h = h;
         snow.cv.width = Math.round(w * dpr); snow.cv.height = Math.round(h * dpr);
@@ -138,6 +185,11 @@
     }
 
     function startSnow(level) {
+        if (snow.cv && snow.cv.isConnected && snow.level === level) {
+            refreshSnowColor();
+            sizeSnow();
+            return;
+        }
         stopSnow();
         snow.level = level;
         if (level !== 'light' && level !== 'normal') return;
@@ -148,8 +200,12 @@
         (snow.host || document.body).insertBefore(cv, (snow.host || document.body).firstChild);
         snow.cv = cv; snow.ctx = cv.getContext('2d');
         sizeSnow();
-        if (snow.host && window.ResizeObserver) { snow.ro = new ResizeObserver(sizeSnow); snow.ro.observe(snow.host); }
-        else window.addEventListener('resize', sizeSnow);
+        if (snow.host && window.ResizeObserver) {
+            snow.ro = new ResizeObserver(sizeSnow);
+            snow.ro.observe(snow.host);
+        } else {
+            window.addEventListener('resize', sizeSnow);
+        }
         snow.last = performance.now();
         snow.raf = requestAnimationFrame(snowFrame);
     }
@@ -160,9 +216,15 @@
         else if (!snow.raf) { snow.last = performance.now(); snow.raf = requestAnimationFrame(snowFrame); }
     });
 
-    // ---------------- САЛЮТ ----------------
+    // ---------------- САЛЮТ (усиленный, адаптивный) ----------------
     var lastFx = 0;
-    var COLORS = ['#ffd24a', '#ff5a5f', '#ffffff', '#4aa8ff', '#40c97a', '#ffb03a'];
+    var COLORS = ['#ffd24a', '#ff5a5f', '#ffffff', '#4aa8ff', '#40c97a', '#ffb03a', '#ff7adb'];
+
+    function currentAccent() {
+        var v = getComputedStyle(root).getPropertyValue('--primary-color');
+        v = (v || '').trim();
+        return v || '#ffd24a';
+    }
 
     function celebrate(force) {
         var c = cfg();
@@ -175,42 +237,134 @@
         var cv = document.createElement('canvas');
         cv.className = 'ny-fx-canvas';
         document.body.appendChild(cv);
+
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var W = window.innerWidth, H = window.innerHeight;
-        cv.width = W * dpr; cv.height = H * dpr;
-        var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var S = Math.min(W, H);                       // база для масштаба
+        var mobile = S < 500 || W < 600;              // телефон / узкий экран
 
-        var parts = [], start = performance.now(), last = start, bursts = [0, 350, 750], fired = 0;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        var ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        function burst() {
-            var cx = W * (0.2 + Math.random() * 0.6), cy = H * (0.18 + Math.random() * 0.3);
-            var base = COLORS[Math.floor(Math.random() * COLORS.length)];
-            for (var i = 0; i < 46; i++) {
-                var a = Math.random() * 6.2832, s = 110 + Math.random() * 230;
+        var accent = currentAccent();
+
+        var parts = [];   // частицы
+        var rings = [];   // ударные волны
+        var start = performance.now();
+        var last = start;
+
+        // Расписание залпов: на мобильном меньше, на десктопе — больше
+        var burstsCount = mobile ? 4 : 6;
+        var burstTimes = [];
+        for (var bi = 0; bi < burstsCount; bi++) {
+            burstTimes.push(bi * (mobile ? 260 : 200) + Math.random() * 90);
+        }
+        var fired = 0;
+
+        function burst(cx, cy) {
+            // Позиция залпа строго в видимой области, с запасом от краёв
+            if (cx === undefined) cx = W * (0.15 + Math.random() * 0.7);
+            if (cy === undefined) cy = H * (0.15 + Math.random() * 0.35);
+
+            var base  = Math.random() < 0.45 ? accent : COLORS[Math.floor(Math.random() * COLORS.length)];
+            var base2 = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+            // Ударная волна
+            rings.push({
+                x: cx, y: cy, r: 0,
+                maxR: S * (0.18 + Math.random() * 0.14),
+                age: 0, life: 0.55, col: base
+            });
+
+            // Частицы
+            var count = mobile ? 55 : 90;
+            for (var i = 0; i < count; i++) {
+                var a = Math.random() * Math.PI * 2;
+                var speed = S * (0.22 + Math.random() * 0.55);   // скорость пропорц. размеру экрана
+                var size = (mobile ? 1.4 : 1.8) + Math.random() * 2.4;
                 parts.push({
-                    x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-                    life: 0.9 + Math.random() * 0.8, age: 0, r: 1.4 + Math.random() * 1.6,
-                    col: Math.random() < 0.7 ? base : COLORS[Math.floor(Math.random() * COLORS.length)]
+                    x: cx, y: cy,
+                    vx: Math.cos(a) * speed,
+                    vy: Math.sin(a) * speed,
+                    life: 1.0 + Math.random() * 1.1,
+                    age: 0,
+                    r: size,
+                    col: Math.random() < 0.7 ? base : base2
                 });
             }
         }
 
-        (function frame(t) {
-            var dt = Math.min((t - last) / 1000, 0.05); last = t;
-            while (fired < bursts.length && t - start >= bursts[fired]) { burst(); fired++; }
-            ctx.clearRect(0, 0, W, H);
-            parts = parts.filter(function (p) { return p.age < p.life; });
-            parts.forEach(function (p) {
-                p.age += dt; p.vx *= 0.985; p.vy = p.vy * 0.985 + 220 * dt;
-                p.x += p.vx * dt; p.y += p.vy * dt;
-                ctx.globalAlpha = Math.max(0, 1 - p.age / p.life);
-                ctx.fillStyle = p.col;
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+        function frame(t) {
+            var dt = Math.min((t - last) / 1000, 0.05);
+            last = t;
+
+            while (fired < burstTimes.length && t - start >= burstTimes[fired]) {
+                burst();
+                fired++;
+            }
+
+            // Очистка: на десктопе с лёгким шлейфом, на мобильном — полная (экономнее)
+            if (mobile) {
+                ctx.clearRect(0, 0, W, H);
+            } else {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.globalCompositeOperation = 'source-over';
+            }
+
+            // Кольца-ударные волны
+            rings = rings.filter(function (r) { return r.age < r.life; });
+            rings.forEach(function (r) {
+                r.age += dt;
+                var p = r.age / r.life;
+                r.r = r.maxR * p;
+                ctx.globalAlpha = (1 - p) * 0.7;
+                ctx.strokeStyle = r.col;
+                ctx.lineWidth = 2.5 * (1 - p) + 0.5;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                ctx.stroke();
             });
+
+            // Частицы — с аддитивным свечением
+            parts = parts.filter(function (p) { return p.age < p.life; });
+            ctx.globalCompositeOperation = 'lighter';
+            parts.forEach(function (p) {
+                p.age += dt;
+                p.vx *= 0.96;
+                p.vy = p.vy * 0.96 + S * 0.45 * dt;  // гравитация пропорц. размеру экрана
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+
+                var lifeLeft = Math.max(0, 1 - p.age / p.life);
+                ctx.fillStyle = p.col;
+
+                // Ореол
+                ctx.globalAlpha = lifeLeft * 0.35;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Ядро
+                ctx.globalAlpha = lifeLeft;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r * (0.4 + lifeLeft * 0.6), 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalCompositeOperation = 'source-over';
             ctx.globalAlpha = 1;
-            if (fired < bursts.length || parts.length) requestAnimationFrame(frame);
-            else cv.remove();
-        })(start);
+
+            if (fired < burstTimes.length || parts.length || rings.length) {
+                requestAnimationFrame(frame);
+            } else {
+                cv.remove();
+            }
+        }
+
+        requestAnimationFrame(frame);
     }
 
     // ---------------- ЗВУК: КОЛОКОЛЬЧИКИ ----------------
@@ -235,13 +389,17 @@
         } catch (e) {}
     }
 
-    // Подмена Audio только для двух штатных звуков; всё остальное — как раньше
     var NativeAudio = window.Audio;
     function PatchedAudio(src) {
         var s = String(src || '');
         if (cfg().chime && /(^|\/)(message|sent)\.mp3$/.test(s)) {
             var kind = /sent/.test(s) ? 'sent' : 'message';
-            return { play: function () { chime(kind); return Promise.resolve(); }, pause: function () {}, addEventListener: function () {}, volume: 1 };
+            return {
+                play: function () { chime(kind); return Promise.resolve(); },
+                pause: function () {},
+                addEventListener: function () {},
+                volume: 1
+            };
         }
         return new NativeAudio(src);
     }
@@ -365,41 +523,74 @@
             if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== btn) closePanel();
         });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+
+        function syncBtnVisibility() {
+            var hide = mic.classList.contains('hidden-force');
+            btn.classList.toggle('hidden-force', hide);
+            if (hide) closePanel();
+        }
+        if (window.MutationObserver) {
+            var mo = new MutationObserver(syncBtnVisibility);
+            mo.observe(mic, { attributes: true, attributeFilter: ['class'] });
+            btn._nyMicObs = mo;
+        }
+        syncBtnVisibility();
     }
 
     function removeGiftUI() {
         var b = document.getElementById('ny-gift-btn'), p = document.getElementById('ny-greet-panel');
-        if (b) b.remove(); if (p) p.remove();
+        if (b) {
+            if (b._nyMicObs) b._nyMicObs.disconnect();
+            b.remove();
+        }
+        if (p) p.remove();
     }
 
     // ---------------- РЕАКЦИЯ НА ПОЗДРАВЛЕНИЯ В ЧАТЕ ----------------
     var GREET_RE = /с\s+нов(ым|ого|ый)\s+(\d{4}\s+)?год|с\s+наступающ|с\s+рождеств|🎄|🎅|🎆|🎇|🥂/i;
-    var lastBatch = 0;
+    var lastMsgSig = '';
 
     function watchMessages() {
         var box = document.getElementById('messages-screen');
         if (!box || box._nyObs) return;
-        var obs = new MutationObserver(function (muts) {
-            var rows = [];
-            muts.forEach(function (m) {
-                Array.prototype.forEach.call(m.addedNodes, function (n) {
-                    if (n.nodeType !== 1) return;
-                    if (n.classList.contains('msg-row')) rows.push(n);
-                    else if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('.msg-row'), function (r) { rows.push(r); });
-                });
-            });
-            var now = Date.now(), gap = now - lastBatch;
-            if (rows.length) lastBatch = now;
-            // одно новое сообщение после паузы — это живое сообщение, а не загрузка истории
-            if (rows.length !== 1 || gap < 800 || document.hidden) return;
-            if (GREET_RE.test(rows[0].textContent || '')) celebrate();
+        var obs = new MutationObserver(function () {
+            var last = box.lastElementChild;
+            if (!last || !last.classList || !last.classList.contains('msg-row')) return;
+            if (!last.classList.contains('other-msg')) return;
+            var bubble = last.querySelector('.msg-bubble') || last;
+            var txt = (bubble.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!txt || !GREET_RE.test(txt)) return;
+            var sig = box.children.length + '|' + txt;
+            if (sig === lastMsgSig) return;
+            lastMsgSig = sig;
+            if (document.hidden) return;
+            celebrate();
         });
-        obs.observe(box, { childList: true, subtree: true });
+        obs.observe(box, { childList: true });
         box._nyObs = obs;
     }
 
-    // ---------------- ПОЛНОЧЬ И ПЕРВЫЙ ВХОД ----------------
+    // ---------------- ПОЛНОЧЬ ----------------
     var midnightTimer = 0;
+    var pendingMidnightYear = 0;
+
+    function fireMidnight(y) {
+        set('celebrated', y);
+        if (!cfg().on) return;
+        if (document.hidden) { pendingMidnightYear = y; return; }
+        celebrate(true);
+        toast('С Новым ' + y + ' годом! 🎆');
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && pendingMidnightYear) {
+            var y = pendingMidnightYear;
+            pendingMidnightYear = 0;
+            celebrate(true);
+            toast('С Новым ' + y + ' годом! 🎆');
+        }
+    });
+
     function scheduleMidnight() {
         clearTimeout(midnightTimer);
         var now = new Date();
@@ -407,8 +598,7 @@
         var diff = new Date(y, 0, 1).getTime() - now.getTime();
         if (diff > 0 && diff < 36 * 3600000) {
             midnightTimer = setTimeout(function () {
-                set('celebrated', y);
-                if (cfg().on) { celebrate(true); toast('С Новым ' + y + ' годом! 🎆'); }
+                fireMidnight(y);
                 updateChip();
             }, diff + 50);
         }
@@ -478,10 +668,17 @@
 
         function sync() {
             var c = cfg();
-            sec.querySelectorAll('input[data-ny-key]').forEach(function (i) { var k = i.getAttribute('data-ny-key'); i.checked = !!(k === 'enabled' ? c.on : c[k]); });
-            sec.querySelectorAll('#ny-snow-picker .theme-option').forEach(function (b) { b.classList.toggle('selected', b.getAttribute('data-val') === c.snow); });
+            sec.querySelectorAll('input[data-ny-key]').forEach(function (i) {
+                var k = i.getAttribute('data-ny-key');
+                i.checked = !!(k === 'enabled' ? c.on : c[k]);
+            });
+            sec.querySelectorAll('#ny-snow-picker .theme-option').forEach(function (b) {
+                b.classList.toggle('selected', b.getAttribute('data-val') === c.snow);
+            });
             var cur = get('theme', 'none');
-            sec.querySelectorAll('.ny-theme-card').forEach(function (b) { b.classList.toggle('selected', b.getAttribute('data-ny-theme') === cur); });
+            sec.querySelectorAll('.ny-theme-card').forEach(function (b) {
+                b.classList.toggle('selected', b.getAttribute('data-ny-theme') === cur);
+            });
         }
         sync();
 
@@ -494,7 +691,10 @@
             });
         });
         sec.querySelectorAll('#ny-snow-picker .theme-option').forEach(function (b) {
-            b.addEventListener('click', function () { set('snow', b.getAttribute('data-val')); sync(); applyFeatures(); });
+            b.addEventListener('click', function () {
+                set('snow', b.getAttribute('data-val'));
+                sync(); applyFeatures();
+            });
         });
         sec.querySelectorAll('.ny-theme-card').forEach(function (b) {
             b.addEventListener('click', function () {
@@ -509,17 +709,19 @@
             });
         });
 
-        // Если пользователь выбрал обычную тему (светлая/тёмная/системная) — новогоднюю снимаем
         var oldPicker = document.getElementById('theme-picker');
-        if (oldPicker) oldPicker.addEventListener('click', function (e) {
-            if (e.target.closest('.theme-option')) { set('theme', 'none'); root.removeAttribute('data-ny'); refreshSnowColor(); sync(); }
-        });
+        if (oldPicker) {
+            oldPicker.addEventListener('click', function (e) {
+                if (e.target.closest('.theme-option')) {
+                    deactivateTheme(false);
+                    sync();
+                }
+            });
+        }
     }
 
     // ---------------- ЗАПУСК ----------------
     function init() {
-        // Раздел настроек добавляем после загрузки страницы: так обработчики settings.js
-        // не навесятся на него второй раз (иначе раздел открывался бы и сразу закрывался)
         if (document.readyState === 'complete') buildSettings();
         else window.addEventListener('load', buildSettings);
         applyFeatures();
@@ -535,7 +737,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
 
-    // Синхронизация между вкладками
     window.addEventListener('storage', function (e) {
         if (!e.key || e.key.indexOf(P) === 0 || e.key === 'leto_theme' || e.key === 'leto_accent_color') {
             applyTheme(); refreshSnowColor(); applyFeatures();
